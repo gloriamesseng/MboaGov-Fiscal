@@ -1,0 +1,110 @@
+version: "3"
+
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        DEV: "true"
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    command: uvicorn main:app --reload --host 0.0.0.0 --port 8080
+    volumes:
+      - ./app:/app/
+    depends_on:
+      - db
+      - ollama
+      - redis
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+
+  celery_worker:
+    build:
+      context: .
+    container_name: celery-worker
+    command: sh -c "export PYTHONPATH=/app && celery -A core.celery.celery_app worker --loglevel=info --concurrency=4"
+    volumes:
+      - ./app:/app/
+    env_file:
+      - .env
+    depends_on:
+      - redis
+
+  celery_beat:
+    build:
+      context: .
+    container_name: celery-beat
+    command: sh -c "export PYTHONPATH=/app && celery -A core.celery.celery_app beat --loglevel=info"
+    volumes:
+      - ./app:/app/
+    env_file:
+      - .env
+    depends_on:
+      - redis
+
+  flower:
+    build:
+      context: .
+    container_name: celery-flower
+    command: sh -c "export PYTHONPATH=/app && celery -A core.celery.celery_app flower --port=5555"
+    ports:
+      - "5555:5555"
+    volumes:
+      - ./app:/app/
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - celery_worker
+      
+  ollama:
+    image: ollama/ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:11434/api/tags || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@mboagov.cm
+      PGADMIN_DEFAULT_PASSWORD: adminpassword
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      db:
+        condition: service_started
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
+  ollama:
+  pgadmin_data:
