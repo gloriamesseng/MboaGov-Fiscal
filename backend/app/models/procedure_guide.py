@@ -1,7 +1,6 @@
 from sqlalchemy import Column, Integer, String, DateTime
 from datetime import datetime
-from db import Base
-
+from db.base import Base
 
 class ProcedureGuide(Base):
     __tablename__ = "procedure_guides"

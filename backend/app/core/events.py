@@ -4,9 +4,9 @@ import joblib
 from fastapi import FastAPI
 from loguru import logger
 from sqlalchemy.exc import OperationalError
-
 from core.config import MEMOIZATION_FLAG
-from db import Base, engine
+from db.db_sync import engine
+from db.base import Base
 
 def preload_model():
     """

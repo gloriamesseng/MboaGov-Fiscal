@@ -1,5 +1,5 @@
 from datetime import datetime
-from db import Base
+from db.base import Base
 from datetime import datetime
 from sqlalchemy import (
     Column,
@@ -8,9 +8,6 @@ from sqlalchemy import (
     DateTime,
     Float,
 )
-
-
-
     
 class TaxObligation(Base):
     __tablename__ = "tax_obligations"

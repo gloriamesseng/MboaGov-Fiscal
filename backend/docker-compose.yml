@@ -2,7 +2,21 @@ version: "3"
 
 
 services:
+  # frontend:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile.frontend
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     - PORT=3000
+  #     - NEXT_PUBLIC_API_URL=http://localhost:3000
+  #     - FASTAPI_URL=http://localhost:8000
+  #   depends_on:
+  #     - app
+
   app:
+
     build:
       context: .
       args:
@@ -11,15 +25,16 @@ services:
       - "8080:8080"
     env_file:
       - .env
-    command: uvicorn main:app --reload --host 0.0.0.0 --port 8080
+    command: bash /app/resources/start_server
     volumes:
       - ./app:/app/
+      - ./.env:/app/.env
     depends_on:
       - db
-      - ollama
+      # - ollama
       - redis
-    environment:
-      - OLLAMA_BASE_URL=http://ollama:11434
+    # environment:
+    #   - OLLAMA_BASE_URL=http://ollama:11434
 
   celery_worker:
     build:
@@ -28,6 +43,7 @@ services:
     command: sh -c "export PYTHONPATH=/app && celery -A core.celery.celery_app worker --loglevel=info --concurrency=4"
     volumes:
       - ./app:/app/
+      - ./.env:/app/.env
     env_file:
       - .env
     depends_on:
@@ -40,6 +56,7 @@ services:
     command: sh -c "export PYTHONPATH=/app && celery -A core.celery.celery_app beat --loglevel=info"
     volumes:
       - ./app:/app/
+      - ./.env:/app/.env
     env_file:
       - .env
     depends_on:
@@ -54,28 +71,30 @@ services:
       - "5555:5555"
     volumes:
       - ./app:/app/
+      - ./.env:/app/.env
     env_file:
       - .env
     depends_on:
       - redis
       - celery_worker
       
-  ollama:
-    image: ollama/ollama
-    ports:
-      - "11434:11434"
-    volumes:
-      - ollama:/root/.ollama
-    restart: always
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://localhost:11434/api/tags || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 15
-      start_period: 60s
+  # ollama:
+  #   image: ollama/ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama:/root/.ollama
+  #   restart: always
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "curl -fs http://localhost:11434/api/tags || exit 1"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 15
+  #     start_period: 60s
 
   db:
     image: postgres:16
+    container_name: db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -84,6 +103,7 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+
 
   pgadmin:
     image: dpage/pgadmin4

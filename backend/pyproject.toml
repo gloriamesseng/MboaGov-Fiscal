@@ -25,7 +25,8 @@ dependencies = [
     "celery",
     "tqdm",
     "flower",
-    "openpyxl"
+    "openpyxl",
+    "alembic"
 ]
 
 [project.optional-dependencies]

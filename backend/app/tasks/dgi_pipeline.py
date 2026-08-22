@@ -1,6 +1,6 @@
 from celery import shared_task
 from core.logging import LoggingService
-from db import AsyncSessionLocal
+from db.db import AsyncSessionLocal
 from services.taxpayer.taxpayer_extraction import run_extraction
 from services.taxpayer.taxpayer_etl import TaxpayerETLPipeline
 import asyncio

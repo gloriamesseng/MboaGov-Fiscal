@@ -3,7 +3,7 @@ import ollama
 from fastapi import HTTPException
 from fastapi import FastAPI, Depends
 from sqlalchemy.orm import Session
-from db import get_db
+from db.db_sync import get_db
 from schemas.taxpayer import TaxpayerRequest
 from services.taxpayer.taxpayer_service import TaxpayerService
 from services.tax_service import TaxService

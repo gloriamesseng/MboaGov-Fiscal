@@ -1,6 +1,6 @@
 import asyncio
 from celery import shared_task
-from db import AsyncSessionLocal
+from db.db import AsyncSessionLocal
 from services.taxpayer.taxpayer_etl import TaxpayerETLPipeline
 from core.config import TAXPAYER_OUTPUT_DIR
 from core.logging import LoggingService
